@@ -1,0 +1,293 @@
+<div class="flex h-screen w-full bg-slate-50 text-slate-800 font-sans overflow-hidden" cdkDropListGroup>
+
+
+  <div class="absolute inset-0 z-0 opacity-[0.03]"
+    style="background-image: radial-gradient(#475569 1px, transparent 1px); background-size: 20px 20px;">
+  </div>
+
+
+  <div class="flex-1 relative flex flex-col h-full z-10">
+
+
+    <main class="main flex-1 overflow-y-auto overflow-x-hidden p-8 relative scroll-smooth">
+
+
+      <div id="chart-container" class="max-w-5xl mx-auto space-y-12 pb-32 relative z-10 min-h-full">
+
+
+        <svg class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible">
+          @for (line of lines(); track $index) {
+          <path [attr.d]="'M ' + line.x1 + ' ' + line.y1 + ' V ' + (line.y1 + 30) + ' H ' + line.x2 + ' V ' + line.y2"
+            fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          }
+        </svg>
+
+        @for (level of levels(); track level.id; let i = $index) {
+        <div class="relative group">
+
+          <div class="absolute -left-12 top-0 h-full border-l-2 border-indigo-100 hidden xl:block"></div>
+          <div class="mb-4 flex items-center gap-3">
+            <span
+              class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider rounded-full border border-indigo-100">
+              Level {{i + 1}}
+            </span>
+            <!-- Delete Level Button -->
+            <button (click)="confirmDeleteLevel(i, $event)"
+              class="p-1 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-full opacity-0 group-hover:opacity-100 transition-all"
+              title="Delete Level">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                </path>
+              </svg>
+            </button>
+          </div>
+
+
+          <div cdkDropList [id]="'level-' + i" [cdkDropListData]="level.positions" [cdkDropListEnterPredicate]="canDrop"
+            (cdkDropListDropped)="onDrop($event)"
+            class="min-h-[140px] rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 transition-all duration-300 flex flex-wrap justify-center gap-6 p-6"
+            [class.bg-indigo-50!]="level.positions.length === 0"
+            [class.border-indigo-200!]="level.positions.length === 0">
+
+            @for (pos of level.positions; track pos.id) {
+            <div cdkDrag [id]="pos.id" (cdkDragMoved)="onDragMoved($event)"
+              class="w-64 bg-white rounded-xl shadow-sm border border-slate-200 p-0 transform hover:-translate-y-1 hover:shadow-md transition-all duration-200 cursor-move relative group/card">
+
+
+              <div class="h-2 w-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-t-xl"></div>
+
+
+              <button (click)="confirmDelete(pos, $event)"
+                class="absolute bottom-3 right-3 p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full opacity-0 group-hover/card:opacity-100 transition-all z-20"
+                title="Delete Position">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                  </path>
+                </svg>
+              </button>
+
+              <div class="p-4 relative">
+                <div class="flex justify-between items-start mb-2">
+                  <h3 class="font-bold text-slate-800 text-lg leading-tight">{{pos.name}}</h3>
+                </div>
+
+                <p class="text-sm text-slate-500 font-medium bg-slate-50 inline-block px-2 py-1 rounded">{{pos.section}}
+                </p>
+
+                @if (pos.parentId) {
+                <div
+                  class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-400 relative group/info">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1">
+                    </path>
+                  </svg>
+                  <span class="hover:text-indigo-600 cursor-help transition-colors">Linked to
+                    {{getParentName(pos.parentId)}}</span>
+
+
+                  <div
+                    class="absolute bottom-full left-0 mb-2 px-3 py-1.5 bg-slate-800 text-white text-xs rounded shadow-lg opacity-0 group-hover/info:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                    Reports to: {{getParentName(pos.parentId)}}
+                    <div class="absolute top-full left-4 -mt-1 border-4 border-transparent border-t-slate-800"></div>
+                  </div>
+                </div>
+                }
+              </div>
+            </div>
+            }
+
+            @if (level.positions.length === 0) {
+            <div class="w-full flex flex-col items-center justify-center text-slate-400 py-8 pointer-events-none">
+              <svg class="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              <span class="text-sm font-medium">Drop positions here</span>
+            </div>
+            }
+          </div>
+        </div>
+        }
+      </div>
+
+    </main>
+
+
+    <div class="absolute bottom-8 right-8 z-50">
+      <button (click)="addLevel()"
+        class="group flex items-center justify-center w-14 h-14 bg-indigo-600 text-white rounded-full shadow-lg shadow-indigo-600/30 hover:bg-indigo-700 hover:scale-110 active:scale-95 transition-all duration-300">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        <span
+          class="absolute right-full mr-4 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Add
+          Level</span>
+      </button>
+    </div>
+  </div>
+
+
+  <aside class="w-[350px] bg-white border-l border-slate-200 shadow-xl z-30 flex flex-col transition-all">
+    <div class="p-6 border-b border-slate-100 bg-slate-50/50">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="font-bold text-slate-800 text-lg">Positions</h2>
+        <span
+          class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded-full">{{availablePositions().length}}</span>
+      </div>
+
+      <button (click)="openAddPositionModal()"
+        class="w-full py-3 bg-white border border-indigo-200 text-indigo-600 rounded-xl font-medium shadow-sm hover:bg-indigo-50 hover:border-indigo-300 transition-all flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        Create New Position
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/30" cdkDropList id="available-list"
+      [cdkDropListData]="availablePositions()" (cdkDropListDropped)="onDrop($event)">
+
+      @for (pos of availablePositions(); track pos.id) {
+      <div cdkDrag
+        class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 cursor-move hover:shadow-md hover:border-indigo-300 transition-all group relative overflow-hidden">
+
+        <div class="absolute inset-y-0 left-0 w-1 bg-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity">
+        </div>
+
+
+        <button (click)="confirmDeleteFromPool(pos, $event)"
+          class="absolute bottom-2 right-2 p-1 text-slate-300 hover:text-red-600 hover:bg-red-50 rounded-full opacity-0 group-hover:opacity-100 transition-all z-10"
+          title="Delete Permanently">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+            </path>
+          </svg>
+        </button>
+
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="font-bold text-slate-700">{{pos.name}}</h3>
+            <p class="text-xs text-slate-500 mt-1 uppercase tracking-wide font-medium">{{pos.section}}</p>
+          </div>
+          <div class="opacity-0 group-hover:opacity-100 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div *cdkDragPreview
+          class="bg-white p-4 rounded-xl shadow-2xl w-72 border border-indigo-500 scale-105 rotate-2">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
+              {{pos.name.charAt(0)}}
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-800">{{pos.name}}</h3>
+              <p class="text-xs text-slate-500">{{pos.section}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </aside>
+
+</div>
+
+
+@if (showPositionModal()) {
+<div class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[100] backdrop-blur-sm transition-opacity">
+  <div
+    class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 transform scale-100 transition-transform border border-white/20">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-slate-800">New Position</h2>
+      <button (click)="cancelPositionModal()" class="text-slate-400 hover:text-slate-600">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-5">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Position Name</label>
+        <input type="text" [(ngModel)]="newPosition.name"
+          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400"
+          placeholder="e.g. Senior Developer">
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Department / Section</label>
+        <input type="text" [(ngModel)]="newPosition.section"
+          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400"
+          placeholder="e.g. Engineering">
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3 mt-8">
+      <button (click)="cancelPositionModal()"
+        class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-lg transition-colors">
+        Cancel
+      </button>
+      <button (click)="savePosition()"
+        class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-0.5">
+        Create Position
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+
+@if (showParentSelectModal()) {
+<div class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-[100] backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh]">
+    <div class="p-6 border-b border-slate-100 bg-slate-50/50">
+      <h2 class="text-xl font-bold text-slate-800">Assign Reporting Line</h2>
+      <p class="text-slate-500 text-sm mt-1">Select the direct manager for <span
+          class="font-bold text-indigo-600">{{tempDroppedPosition?.item?.name}}</span>.</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-2 bg-slate-50">
+      <div class="space-y-2 p-2">
+        @for (parent of possibleParents(); track parent.id) {
+        <div (click)="selectParent(parent.id)"
+          class="p-4 bg-white rounded-xl border border-slate-200 hover:border-indigo-500 hover:shadow-md cursor-pointer transition-all flex justify-between items-center group">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
+              {{parent.name.charAt(0)}}
+            </div>
+            <div>
+              <div class="font-bold text-slate-800 group-hover:text-indigo-700 transition-colors">{{parent.name}}</div>
+              <div class="text-xs text-slate-500 font-medium">{{parent.section}}</div>
+            </div>
+          </div>
+          <div
+            class="w-8 h-8 rounded-full flex items-center justify-center text-indigo-500 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all bg-indigo-50">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="p-4 bg-white border-t border-slate-100 flex justify-end">
+      <button (click)="closeParentModal()"
+        class="px-4 py-2 text-slate-500 hover:text-red-600 text-sm font-medium hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+        Cancel Drop
+      </button>
+    </div>
+  </div>
+</div>
+}
